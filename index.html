@@ -36,8 +36,10 @@ button{font-family:inherit;cursor:pointer}
 #sheet input,#sheet textarea{margin-top:8px}
 .head{display:flex;justify-content:space-between;align-items:center}
 .link{border:0;background:none;color:var(--red);font-weight:700;padding:8px}
-.seg{display:flex;gap:8px;margin-top:10px}.seg label{flex:1;text-align:center;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:9px;font-weight:700}
-.seg input{width:auto;margin:0 0 0 6px!important}
+.seg{display:flex;gap:6px;margin-top:10px}.seg label{flex:1;text-align:center;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:9px 4px;font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap}
+.seg label:has(input:checked){border-color:var(--red);background:#fff4ec;color:var(--red)}
+.seg input{width:auto;margin:0 0 0 4px!important;accent-color:var(--red)}
+.tbl-pill{display:inline-block;margin-top:6px;background:rgba(255,195,107,.18);border:1.5px solid #ffc36b;color:#fff;border-radius:99px;padding:3px 14px;font-size:13px;font-weight:700}
 #err{color:var(--red);font-weight:700;min-height:1.6em;margin:6px 0}
 [hidden]{display:none!important}
 .foot{text-align:center;color:var(--muted);font-size:12px;padding:26px 20px}
@@ -45,7 +47,7 @@ button{font-family:inherit;cursor:pointer}
 </head>
 <body>
 <div class="wrap">
-<header class="hero"><span class="demo">منيو تجريبي</span><h1 id="title"></h1><p>مشويات على الفحم وحواوشي وطواجن</p><p id="addr"></p></header>
+<header class="hero"><span class="demo">منيو تجريبي</span><h1 id="title"></h1><p>مشويات على الفحم وحواوشي وطواجن</p><p id="addr"></p><div id="tableBadge" class="tbl-pill" hidden></div></header>
 <div class="top"><input id="search" type="search" placeholder="دوّر على أكلتك" aria-label="بحث"><nav class="tabs" id="tabs"></nav></div>
 <main id="menu"></main>
 <p class="foot">المطعم والأصناف والأسعار افتراضية، ده نموذج تجريبي.</p>
@@ -56,7 +58,8 @@ button{font-family:inherit;cursor:pointer}
 <div class="items" id="cartList"></div>
 <button class="link" data-clear>امسح الطلب</button>
 <form id="form" novalidate>
-<div class="seg"><label><input type="radio" name="mode" value="توصيل" checked>توصيل</label><label><input type="radio" name="mode" value="استلام">استلام من المطعم</label></div>
+<div class="seg"><label><input type="radio" name="mode" value="في المطعم">في المطعم</label><label><input type="radio" name="mode" value="توصيل" checked>توصيل</label><label><input type="radio" name="mode" value="استلام">استلام</label></div>
+<input name="table" inputmode="numeric" placeholder="رقم الترابيزة" aria-label="رقم الترابيزة" hidden>
 <input name="customer" placeholder="اسمك" autocomplete="name">
 <input name="phone" type="tel" placeholder="رقم موبايلك" autocomplete="tel">
 <input name="address" placeholder="العنوان بالتفصيل" autocomplete="street-address">
@@ -169,28 +172,59 @@ document.addEventListener("click",function(e){
   if(b.hasAttribute("data-clear")){cart={};paint()}
 });
 $("search").oninput=filter;
-function delivery(){F.address.hidden=F.mode.value!="توصيل"}
-form.addEventListener("input",function(){
-  delivery();$("err").textContent="";
-  save("me",{mode:F.mode.value,customer:F.customer.value,phone:F.phone.value,address:F.address.value});
-});
+function normDigits(s){return String(s||"").replace(/[٠-٩]/g,function(d){return "٠١٢٣٤٥٦٧٨٩".indexOf(d)})}
+function syncMode(){
+  var m=F.mode.value, dine=m=="في المطعم";
+  F.table.hidden=!dine;
+  F.address.hidden=m!="توصيل";
+  F.customer.placeholder=dine?"اسمك (اختياري)":"اسمك";
+  F.phone.placeholder=dine?"رقم موبايلك (اختياري)":"رقم موبايلك";
+  var tb=normDigits(F.table.value).trim();
+  $("tableBadge").textContent=dine&&tb?"ترابيزة رقم "+tb:"";
+  $("tableBadge").hidden=!(dine&&tb);
+}
+function onFormChange(){
+  syncMode();$("err").textContent="";
+  save("me",{mode:F.mode.value,table:F.table.value,customer:F.customer.value,phone:F.phone.value,address:F.address.value});
+}
+form.addEventListener("input",onFormChange);
+form.addEventListener("change",onFormChange);
 form.onsubmit=function(e){
   e.preventDefault();
-  var phone=F.phone.value.replace(/[٠-٩]/g,function(d){return "٠١٢٣٤٥٦٧٨٩".indexOf(d)}).replace(/\D/g,"");
-  var bad=!F.customer.value.trim()?"اكتب اسمك":!/^(20|0)?1[0125]\d{8}$/.test(phone)?"اكتب رقم موبايل صحيح":F.mode.value=="توصيل"&&!F.address.value.trim()?"اكتب العنوان":"";
+  var m=F.mode.value, dine=m=="في المطعم";
+  var tbl=normDigits(F.table.value).trim();
+  var rawPhone=F.phone.value.trim();
+  var phone=normDigits(rawPhone).replace(/\D/g,"");
+  var validPhone=/^(20|0)?1[0125]\d{8}$/.test(phone);
+  var bad="";
+  if(dine){
+    if(!tbl)bad="اكتب رقم الترابيزة";
+    else if(rawPhone&&!validPhone)bad="اكتب رقم موبايل صحيح أو سيبه فاضي";
+  }else{
+    bad=!F.customer.value.trim()?"اكتب اسمك":!validPhone?"اكتب رقم موبايل صحيح":m=="توصيل"&&!F.address.value.trim()?"اكتب العنوان":"";
+  }
   $("err").textContent=bad;
   if(bad)return;
   var total=0,L=["طلب جديد من منيو "+NAME,""];
   Object.keys(cart).forEach(function(n){if(!items[n])return;var s=cart[n]*items[n][1];total+=s;L.push("• "+cart[n]+" × "+n+" = "+s+" ج")});
-  L.push("","الإجمالي: "+total+" ج"+(F.mode.value=="توصيل"?" (من غير التوصيل)":""),"الطريقة: "+F.mode.value,"الاسم: "+F.customer.value.trim(),"الموبايل: "+phone);
-  if(F.mode.value=="توصيل")L.push("العنوان: "+F.address.value.trim());
+  L.push("","الإجمالي: "+total+" ج"+(m=="توصيل"?" (من غير التوصيل)":""));
+  L.push("الطريقة: "+(dine?"في المطعم (صالة)":m));
+  if(dine)L.push("رقم الترابيزة: "+tbl);
+  if(F.customer.value.trim())L.push("الاسم: "+F.customer.value.trim());
+  if(rawPhone)L.push("الموبايل: "+phone);
+  if(m=="توصيل")L.push("العنوان: "+F.address.value.trim());
   if(F.notes.value.trim())L.push("ملاحظات: "+F.notes.value.trim());
   var url="https://wa.me/"+PHONE+"?text="+encodeURIComponent(L.join("\n"));
   if(!window.open(url,"_blank"))location.href=url;
 };
 var me=load("me");
-["mode","customer","phone","address"].forEach(function(k){if(me[k])F[k].value=me[k]});
-delivery();
+["mode","table","customer","phone","address"].forEach(function(k){if(me[k])F[k].value=me[k]});
+try{
+  var qp=new URLSearchParams(location.search);
+  var qTbl=normDigits(qp.get("table")||qp.get("t")||"").trim();
+  if(qTbl){F.mode.value="في المطعم";F.table.value=qTbl;save("me",{mode:F.mode.value,table:qTbl,customer:F.customer.value,phone:F.phone.value,address:F.address.value})}
+}catch(e){}
+syncMode();
 document.title=NAME+" | المنيو";$("title").textContent=NAME;$("addr").textContent=ADDRESS;
 start();
 if(SHEET_CSV_URL)fetch(SHEET_CSV_URL).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){
