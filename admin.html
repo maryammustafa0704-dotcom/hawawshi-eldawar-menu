@@ -3,7 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>لوحة تحكم المنيو | إدارة المطعم</title>
+<title>أدمن حواوشي الدوّار | إدارة المطعم</title>
+<meta name="theme-color" content="#2b100b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="أدمن المنيو">
+<link rel="manifest" href="./admin.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-admin-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Lalezar&display=swap" rel="stylesheet">
 <style>
 :root{
@@ -156,6 +164,13 @@ pre{background:#231814;color:#ffe6c6;border-radius:12px;padding:12px;overflow:au
       <button type="button" class="btn btn-soft btn-full" id="forgotBtn" style="margin-top:8px">نسيت كلمة السر؟</button>
     </form>
 
+    <div id="installBox" style="margin-top:12px" hidden>
+      <button type="button" class="btn btn-green btn-full" id="installBtnAuth">📲 ثبّت التطبيق على موبايلك</button>
+      <div id="iosHint" hidden style="font-size:12px;color:var(--muted);text-align:center;margin-top:6px;line-height:1.5">
+        على آيفون: اضغط زرار <b>مشاركة ↑</b> تحت في Safari ثم <b>إضافة إلى الشاشة الرئيسية</b>
+      </div>
+    </div>
+
     <div style="text-align:center;margin-top:14px">
       <a href="./index.html" style="color:var(--red);font-weight:700;font-size:13.5px;text-decoration:none">→ رجوع للمنيو</a>
     </div>
@@ -172,6 +187,7 @@ pre{background:#231814;color:#ffe6c6;border-radius:12px;padding:12px;overflow:au
           <span id="modePill" class="pill local">معاينة محلية</span>
         </div>
         <div class="top-actions">
+          <button type="button" class="top-btn" id="installBtnTop" hidden>📲 تثبيت</button>
           <a class="top-btn" href="./index.html" target="_blank" rel="noopener">شوف المنيو ↗</a>
           <button type="button" class="top-btn" id="logoutBtn">خروج</button>
         </div>
@@ -880,6 +896,57 @@ if(!CLOUD){
       .catch(function(){ $("loginErr").textContent = "تأكد من كتابة الإيميل بشكل صحيح"; });
   });
 }
+
+// PWA Install Prompt & Service Worker
+(function(){
+  if("serviceWorker" in navigator){
+    window.addEventListener("load", function(){
+      navigator.serviceWorker.register("./sw-admin.js").catch(function(){});
+    });
+  }
+  var isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+  if(isStandalone) return;
+  var deferredPrompt = null;
+  var isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  var box = $("installBox"), btnAuth = $("installBtnAuth"), btnTop = $("installBtnTop"), iosHint = $("iosHint");
+
+  function hideInstall(){
+    if(box) box.hidden = true;
+    if(btnTop) btnTop.hidden = true;
+  }
+  function triggerInstall(){
+    if(deferredPrompt){
+      deferredPrompt.prompt();
+      deferredPrompt.userChoice.then(function(choice){
+        if(choice && choice.outcome === "accepted"){ toast("جاري تثبيت التطبيق على موبايلك 📲"); hideInstall(); }
+        deferredPrompt = null;
+      });
+    } else if(isIOS){
+      if(iosHint) iosHint.hidden = false;
+      toast("اضغط مشاركة ↑ ثم إضافة إلى الشاشة الرئيسية");
+    } else {
+      toast("افتح قائمة المتصفح (⋮) واختار «تثبيت التطبيق»");
+    }
+  }
+  if(btnAuth) btnAuth.addEventListener("click", triggerInstall);
+  if(btnTop) btnTop.addEventListener("click", triggerInstall);
+
+  window.addEventListener("beforeinstallprompt", function(e){
+    e.preventDefault();
+    deferredPrompt = e;
+    if(box) box.hidden = false;
+    if(btnTop) btnTop.hidden = false;
+  });
+  window.addEventListener("appinstalled", function(){
+    hideInstall();
+    toast("تم تثبيت تطبيق أدمن المنيو ✅");
+  });
+  if(isIOS){
+    if(box) box.hidden = false;
+    if(iosHint) iosHint.hidden = false;
+    if(btnTop) btnTop.hidden = false;
+  }
+})();
 </script>
 </body>
 </html>
