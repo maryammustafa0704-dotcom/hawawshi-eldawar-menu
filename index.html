@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>منيو</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&family=Lalezar&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f7f1e6;--card:#fff;--ink:#1f1611;--muted:#76655a;--red:#a92b16;--ember:#ff8a2a;--green:#146c4c;--line:#e7dac6}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Cairo,Tahoma,sans-serif;padding-bottom:110px}
+.wrap{max-width:560px;margin:auto}
+.hero{background:radial-gradient(120% 70% at 50% 115%,#ff8a2a 0,#a92b16 30%,#2b100b 75%);color:#fff;text-align:center;padding:30px 20px 34px;border-bottom:6px double #ffc36b}
+h1{font-family:Lalezar,Cairo,sans-serif;font-size:clamp(52px,17vw,88px);font-weight:400;line-height:1.15;margin:0;text-shadow:0 4px 0 #6d1a0c}
+.hero p{margin:4px 0;font-size:14px;color:#ffe3c4}
+.demo{display:inline-block;font-size:11px;border:1px solid #ffc36b;border-radius:99px;padding:2px 10px}
+.top{position:sticky;top:0;z-index:3;background:var(--bg);padding:10px 12px;border-bottom:1px solid var(--line)}
+input,textarea{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin-top:8px;scrollbar-width:none}
+.tabs a{white-space:nowrap;text-decoration:none;color:var(--ink);border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:4px 12px;font-size:13px;font-weight:700}
+section{margin:20px 14px 0;scroll-margin-top:115px}
+h2{font-family:Lalezar,Cairo,sans-serif;font-weight:400;font-size:28px;color:var(--red);margin:0 4px 6px}
+.items{background:var(--card);border-radius:16px;border:1px solid var(--line)}
+.item{display:flex;align-items:center;gap:10px;padding:12px;border-bottom:1px dashed var(--line)}
+.item:last-child{border:0}
+.body{flex:1;min-width:0}.name{font-weight:700}.desc{font-size:12.5px;color:var(--muted)}
+.price{font-weight:900;color:var(--red);white-space:nowrap}
+button{font-family:inherit;cursor:pointer}
+.add,.q button{width:38px;height:38px;border-radius:11px;border:1.5px solid var(--red);background:#fff;color:var(--red);font-size:21px;font-weight:700}
+.q{display:flex;align-items:center;gap:7px}.q b{min-width:18px;text-align:center}
+.big{display:flex;justify-content:space-between;width:100%;border:0;border-radius:15px;background:var(--green);color:#fff;font-size:16px;font-weight:700;padding:15px}
+#bar{position:fixed;bottom:0;left:0;right:0;max-width:560px;margin:auto;padding:12px 14px calc(12px + env(safe-area-inset-bottom))}
+#shade{position:fixed;inset:0;z-index:9;background:#0008;display:flex;align-items:flex-end}
+#sheet{background:var(--bg);width:100%;max-width:560px;margin:auto;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:14px}
+#sheet input,#sheet textarea{margin-top:8px}
+.head{display:flex;justify-content:space-between;align-items:center}
+.link{border:0;background:none;color:var(--red);font-weight:700;padding:8px}
+.seg{display:flex;gap:8px;margin-top:10px}.seg label{flex:1;text-align:center;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:9px;font-weight:700}
+.seg input{width:auto;margin:0 0 0 6px!important}
+#err{color:var(--red);font-weight:700;min-height:1.6em;margin:6px 0}
+[hidden]{display:none!important}
+.foot{text-align:center;color:var(--muted);font-size:12px;padding:26px 20px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero"><span class="demo">منيو تجريبي</span><h1 id="title"></h1><p>مشويات على الفحم وحواوشي وطواجن</p><p id="addr"></p></header>
+<div class="top"><input id="search" type="search" placeholder="دوّر على أكلتك" aria-label="بحث"><nav class="tabs" id="tabs"></nav></div>
+<main id="menu"></main>
+<p class="foot">المطعم والأصناف والأسعار افتراضية، ده نموذج تجريبي.</p>
+</div>
+<div id="bar" hidden><button class="big" data-open><span id="barCount"></span><span id="barTotal"></span></button></div>
+<div id="shade" hidden><div id="sheet" role="dialog" aria-modal="true" aria-label="طلبك">
+<div class="head"><h2>طلبك</h2><button class="link" data-close>رجوع للمنيو</button></div>
+<div class="items" id="cartList"></div>
+<button class="link" data-clear>امسح الطلب</button>
+<form id="form" novalidate>
+<div class="seg"><label><input type="radio" name="mode" value="توصيل" checked>توصيل</label><label><input type="radio" name="mode" value="استلام">استلام من المطعم</label></div>
+<input name="customer" placeholder="اسمك" autocomplete="name">
+<input name="phone" type="tel" placeholder="رقم موبايلك" autocomplete="tel">
+<input name="address" placeholder="العنوان بالتفصيل" autocomplete="street-address">
+<textarea name="notes" rows="2" placeholder="ملاحظات (مثلاً: من غير شطة)"></textarea>
+<div id="err" role="alert"></div>
+<button class="big"><span>ابعت الطلب على واتساب</span><span id="sheetTotal"></span></button>
+</form></div></div>
+<script>
+// ===== بيانات المطعم: غيّر من هنا =====
+var NAME = "حواوشي الدوّار";
+var ADDRESS = "شارع شبرا، شبرا الخيمة. يوميًا من ١٢ الظهر لـ٢ بعد نص الليل";
+var PHONE = "201281723411";
+// رابط Google Sheet منشور بصيغة CSV. الأعمدة: القسم، الاسم، الوصف، السعر (أول صف عناوين)
+var SHEET_CSV_URL = "";
+
+var MENU = [
+  ["المشويات", [
+    ["كباب ضاني","سيخ ١٥٠ جم، على الفحم",150],
+    ["كفتة مشوية","سيخ ١٥٠ جم، تتبيلة بلدي",100],
+    ["شيش طاووق","سيخ ١٣٥ جم، متبل زبادي",85],
+    ["ريش ضاني","بالكيلو",1150],
+    ["فرخة مشوية","فرخة كاملة مع خبز وسلطة",220]
+  ]],
+  ["الطواجن", [
+    ["طاجن بامية باللحمة","مع أرز",220],
+    ["طاجن ملوخية سادة","",140],
+    ["طاجن ملوخية بالفراخ","",140],
+    ["طاجن عكاوي","مع أرز",220],
+    ["طاجن بطاطس باللحمة","مع أرز",205]
+  ]],
+  ["الحواوشي والساندوتشات", [
+    ["حواوشي سادة","لحمة مفرومة بالخضار",95],
+    ["حواوشي بالجبنة","موتزاريلا ورومي",110],
+    ["ساندوتش كفتة","عيش بلدي وسلطة",75],
+    ["ساندوتش كبدة","إسكندراني",70],
+    ["ساندوتش شيش","مع طحينة",70]
+  ]],
+  ["المقبلات", [
+    ["طحينة","طبق صغير",25],
+    ["سلطة خضرا","طبق",30],
+    ["بابا غنوج","طبق صغير",40]
+  ]],
+  ["المشروبات", [
+    ["مياه","٦٠٠ مل",15],
+    ["بيبسي","علبة",25],
+    ["شاي","كوباية",20]
+  ]]
+];
+
+
+function $(i){return document.getElementById(i)}
+function load(k){try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return {}}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return "&#"+c.charCodeAt(0)+";"})}
+var cart=load("cart"), items={}, form=$("form"), F=form.elements;
+
+function row(n){
+  var q=cart[n]||0, a=' data-n="'+esc(n)+'" ';
+  return '<div class="item" data-s="'+esc(n+" "+items[n][0])+'"><div class="body"><div class="name">'+esc(n)+'</div><div class="desc">'+esc(items[n][0])+'</div></div><span class="price">'+items[n][1]+' ج</span><div class="q">'+
+  (q?'<button type="button"'+a+'data-d="-1" aria-label="قلّل">−</button><b>'+q+'</b>':'')+
+  '<button type="button" class="add"'+a+'data-d="1" aria-label="زوّد '+esc(n)+'">+</button></div></div>';
+}
+function filter(){
+  var v=$("search").value.trim();
+  document.querySelectorAll("#menu section").forEach(function(s){
+    var found=0;
+    s.querySelectorAll(".item").forEach(function(i){i.hidden=i.dataset.s.indexOf(v)<0;if(!i.hidden)found++});
+    s.hidden=!found;
+  });
+}
+function paint(){
+  var total=0,count=0,list="";
+  Object.keys(cart).forEach(function(n){
+    if(!items[n])return;
+    count+=cart[n];total+=cart[n]*items[n][1];list+=row(n);
+  });
+  $("menu").innerHTML=MENU.map(function(s,i){return '<section id="s'+i+'"><h2>'+esc(s[0])+'</h2><div class="items">'+s[1].map(function(it){return row(it[0])}).join("")+'</div></section>'}).join("");
+  filter();
+  $("cartList").innerHTML=list;
+  $("barCount").textContent="شوف طلبك ("+count+")";
+  $("barTotal").textContent=$("sheetTotal").textContent=total+" ج";
+  $("bar").hidden=!count;
+  if(!count)$("shade").hidden=true;
+  save("cart",cart);
+}
+function start(){
+  items={};
+  MENU.forEach(function(s){s[1].forEach(function(it){items[it[0]]=[it[1],Number(it[2])]})});
+  $("tabs").innerHTML=MENU.map(function(s,i){return '<a href="#s'+i+'">'+esc(s[0])+'</a>'}).join("");
+  paint();
+}
+function parseCSV(t){
+  var rows=[[""]],q=false;
+  for(var i=0;i<t.length;i++){var c=t[i],r=rows[rows.length-1];
+    if(c=='"'){if(q&&t[i+1]=='"'){r[r.length-1]+=c;i++}else q=!q}
+    else if(c==","&&!q)r.push("");
+    else if(c=="\n"&&!q)rows.push([""]);
+    else if(c!="\r")r[r.length-1]+=c;
+  }
+  return rows;
+}
+document.addEventListener("click",function(e){
+  var b=e.target.closest("button");
+  if(e.target===$("shade"))$("shade").hidden=true;
+  if(!b)return;
+  var n=b.dataset.n;
+  if(n){cart[n]=(cart[n]||0)+Number(b.dataset.d);if(cart[n]<=0)delete cart[n];paint()}
+  if(b.hasAttribute("data-open"))$("shade").hidden=false;
+  if(b.hasAttribute("data-close"))$("shade").hidden=true;
+  if(b.hasAttribute("data-clear")){cart={};paint()}
+});
+$("search").oninput=filter;
+function delivery(){F.address.hidden=F.mode.value!="توصيل"}
+form.addEventListener("input",function(){
+  delivery();$("err").textContent="";
+  save("me",{mode:F.mode.value,customer:F.customer.value,phone:F.phone.value,address:F.address.value});
+});
+form.onsubmit=function(e){
+  e.preventDefault();
+  var phone=F.phone.value.replace(/[٠-٩]/g,function(d){return "٠١٢٣٤٥٦٧٨٩".indexOf(d)}).replace(/\D/g,"");
+  var bad=!F.customer.value.trim()?"اكتب اسمك":!/^(20|0)?1[0125]\d{8}$/.test(phone)?"اكتب رقم موبايل صحيح":F.mode.value=="توصيل"&&!F.address.value.trim()?"اكتب العنوان":"";
+  $("err").textContent=bad;
+  if(bad)return;
+  var total=0,L=["طلب جديد من منيو "+NAME,""];
+  Object.keys(cart).forEach(function(n){if(!items[n])return;var s=cart[n]*items[n][1];total+=s;L.push("• "+cart[n]+" × "+n+" = "+s+" ج")});
+  L.push("","الإجمالي: "+total+" ج"+(F.mode.value=="توصيل"?" (من غير التوصيل)":""),"الطريقة: "+F.mode.value,"الاسم: "+F.customer.value.trim(),"الموبايل: "+phone);
+  if(F.mode.value=="توصيل")L.push("العنوان: "+F.address.value.trim());
+  if(F.notes.value.trim())L.push("ملاحظات: "+F.notes.value.trim());
+  var url="https://wa.me/"+PHONE+"?text="+encodeURIComponent(L.join("\n"));
+  if(!window.open(url,"_blank"))location.href=url;
+};
+var me=load("me");
+["mode","customer","phone","address"].forEach(function(k){if(me[k])F[k].value=me[k]});
+delivery();
+document.title=NAME+" | المنيو";$("title").textContent=NAME;$("addr").textContent=ADDRESS;
+start();
+if(SHEET_CSV_URL)fetch(SHEET_CSV_URL).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){
+  var g={};
+  parseCSV(t).slice(1).forEach(function(r){var p=Number(r[3]);if(r[0]&&r[1]&&p>0)(g[r[0]]=g[r[0]]||[]).push([r[1],r[2]||"",p])});
+  var m=Object.keys(g).map(function(k){return [k,g[k]]});
+  if(m.length){MENU=m;cart=load("cart");start()}
+}).catch(function(){});
+</script>
+</body>
+</html>
