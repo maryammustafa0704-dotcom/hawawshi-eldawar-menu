@@ -147,6 +147,15 @@ pre{background:#231814;color:#ffe6c6;border-radius:12px;padding:12px;overflow:au
     <h1 id="authBrand">لوحة الإدارة</h1>
     <p class="auth-sub">إدارة الأصناف والأسعار وحالة المطعم بسهولة من الموبايل</p>
 
+    <div id="sheetAuthBox" hidden>
+      <div class="mode-box cloud">
+        📊 <b>مرتبط بـ Google Sheet:</b> أي تعديل في الجدول (السعر، متاح/خلصان، العروض، الواتساب) بيظهر لكل الزباين على نفس الـ QR!<br>
+        <small style="display:block;margin-top:5px;color:#1b5c43">أول مرة بس: افتح الشيت → <b>مشاركة (Share)</b> → اختار <b>أي شخص لديه الرابط (مشاهد / Viewer)</b>.</small>
+      </div>
+      <a class="btn btn-green btn-full" id="openSheetAuthBtn" href="#" target="_blank" rel="noopener">📊 فتح Google Sheet للتعديل</a>
+      <button type="button" class="btn btn-soft btn-full" id="enterSheetDashBtn" style="margin-top:8px">دخول لتطبيق الإدارة والمزامنة</button>
+    </div>
+
     <div id="localAuthBox" hidden>
       <div class="mode-box local">
         🧪 <b>وضع المعاينة المحلي:</b> تقدر تجرّب كل مميزات لوحة التحكم فورًا، وأي تعديل هيتحفظ على جهازك ده ويظهر مباشرة في صفحة المنيو.<br>
@@ -207,6 +216,16 @@ pre{background:#231814;color:#ffe6c6;border-radius:12px;padding:12px;overflow:au
   <main class="wrap">
     <!-- TAB: ITEMS -->
     <section id="tab-items">
+      <div id="sheetQuickBar" class="card" hidden style="background:#e7f6ee;border-color:#8fd2b4;padding:11px 12px">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+          <div style="font-size:13px;font-weight:700;color:#11573c">📊 التعديل المباشر لكل الزباين من Google Sheet</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <a class="btn btn-green btn-sm" id="openSheetQuickBtn" href="#" target="_blank" rel="noopener">فتح الشيت ↗</a>
+            <button type="button" class="btn btn-soft btn-sm" id="syncSheetQuickBtn">🔄 مزامنة</button>
+          </div>
+        </div>
+        <div id="sheetQuickStatus" style="font-size:12px;color:#1b5c43;margin-top:5px" hidden></div>
+      </div>
       <div class="kpis">
         <div class="kpi"><b id="kTotal">0</b><span>إجمالي الأصناف</span></div>
         <div class="kpi"><b id="kAvail" style="color:var(--green)">0</b><span>متاح الآن</span></div>
@@ -285,13 +304,30 @@ pre{background:#231814;color:#ffe6c6;border-radius:12px;padding:12px;overflow:au
 
     <!-- TAB: SYNC & BACKUP -->
     <section id="tab-sync" hidden>
+      <div class="card" id="sheetSyncCard" hidden>
+        <h2>📊 الربط المباشر بـ Google Sheet</h2>
+        <div class="mode-box cloud" id="sheetStatusBox" style="margin-bottom:10px">
+          جاهز للربط. افتح الشيت وعدّل الأسعار أو حوّل <b>متاح</b> من <b>نعم</b> إلى <b>لا</b>.
+        </div>
+        <div class="row2">
+          <a class="btn btn-green" id="openSheetSyncBtn" href="#" target="_blank" rel="noopener">📊 فتح جدول المنيو ↗</a>
+          <button type="button" class="btn btn-soft" id="syncSheetBtn">🔄 تحديث من الشيت الآن</button>
+        </div>
+        <small style="color:var(--muted);display:block;margin-top:10px">رابط Google Sheet:</small>
+        <div class="link-box"><input type="text" id="sheetUrlInput" readonly><button type="button" class="btn btn-soft btn-sm" data-copy="sheetUrlInput">نسخ</button></div>
+        <button type="button" class="btn btn-soft btn-full" id="exportCsvBtn" style="margin-top:10px">⬇️ تصدير الأصناف الحالية كملف CSV للشيت</button>
+        <small style="color:var(--muted);display:block;margin-top:6px;line-height:1.55">
+          مهم مرة واحدة: جوه Google Sheet اضغط <b>مشاركة (Share)</b> → غيّر الصلاحية إلى <b>أي شخص لديه الرابط (مشاهد / Viewer)</b> عشان المنيو يقرأ التعديلات لكل الزباين.
+        </small>
+      </div>
+
       <div class="card">
-        <h2>حجم البيانات (مناسب لـ Firestore)</h2>
+        <h2>حجم البيانات</h2>
         <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700">
           <span id="sizeText">0 KB</span><span style="color:var(--muted)">الحد الآمن: 900 KB</span>
         </div>
         <div class="meter"><div id="sizeBar" style="width:2%"></div></div>
-        <small style="color:var(--muted);display:block;margin-top:6px">الصور اللي بترفعها من الموبايل بتتضغط تلقائيًا. لو عندك صور كتير جدًا، الأفضل تستخدم روابط صور خارجية (URL).</small>
+        <small style="color:var(--muted);display:block;margin-top:6px">الصور اللي بترفعها من الموبايل بتتضغط تلقائيًا. مع Google Sheet، الأفضل تحط روابط صور مباشرة (URL) في عمود <b>صورة</b>.</small>
       </div>
 
       <div class="card">
@@ -303,10 +339,10 @@ pre{background:#231814;color:#ffe6c6;border-radius:12px;padding:12px;overflow:au
         <button type="button" class="btn btn-danger btn-full" id="resetBtn" style="margin-top:10px">إرجاع البيانات الافتراضية</button>
       </div>
 
-      <div class="card">
-        <h2>ربط Firebase (مجاني بدون بطاقة بنكية)</h2>
-        <p style="font-size:13.5px;margin:0 0 8px;line-height:1.65">
-          عشان التعديلات تظهر لكل العملاء أونلاين ولوحة التحكم تتقفل بإيميل وباسورد لصاحب المحل:
+      <details class="card">
+        <summary style="cursor:pointer;font-size:15px;font-weight:800;color:var(--red)">خيار متقدم (اختياري): ربط Firebase بدل Google Sheet</summary>
+        <p style="font-size:13.5px;margin:10px 0 8px;line-height:1.65">
+          لو حبيت لاحقًا تقفل التعديل بإيميل وباسورد جوه التطبيق نفسه بدون ما تفتح جدول:
         </p>
         <ol style="font-size:13.5px;padding-right:20px;line-height:1.8;margin:0 0 10px">
           <li>افتح <b>console.firebase.google.com</b> واعمل مشروع جديد (Spark مجاني).</li>
@@ -332,7 +368,7 @@ service cloud.firestore {
   appId: "..."
 }</pre>
         <small style="color:var(--muted)">موجود دليل كامل خطوة بخطوة داخل الريبو باسم <b>FIREBASE_SETUP.md</b>.</small>
-      </div>
+      </details>
     </section>
   </main>
 </div>
@@ -395,6 +431,8 @@ function saveLS(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){toas
 function safeImg(u){var s=String(u||"").trim();return (/^https?:\/\//i.test(s)||/^data:image\/(jpeg|jpg|png|webp|gif);base64,/i.test(s))?s:""}
 
 var CLOUD = window.isCloudConfigured();
+var SHEET = !CLOUD && window.isSheetConfigured();
+var SHEET_URL = (window.APP_CONFIG && window.APP_CONFIG.googleSheetUrl) || "";
 var db = null, auth = null;
 var DATA = window.cloneDefaultMenu();
 var dirty = false;
@@ -434,8 +472,15 @@ function updateSizeMeter(){
 function renderAll(){
   $("topTitle").textContent = DATA.settings.name || "إدارة المنيو";
   $("authBrand").textContent = DATA.settings.name || "لوحة الإدارة";
-  $("modePill").textContent = CLOUD ? "سحابي (Firebase)" : "معاينة محلية";
-  $("modePill").className = "pill " + (CLOUD ? "cloud" : "local");
+  $("modePill").textContent = CLOUD ? "سحابي (Firebase)" : (SHEET ? "Google Sheet" : "معاينة محلية");
+  $("modePill").className = "pill " + ((CLOUD || SHEET) ? "cloud" : "local");
+  if(SHEET){
+    $("sheetQuickBar").hidden = false;
+    $("sheetSyncCard").hidden = false;
+    $("openSheetQuickBtn").href = SHEET_URL;
+    $("openSheetSyncBtn").href = SHEET_URL;
+    $("sheetUrlInput").value = SHEET_URL;
+  }
   renderItems();
   renderCats();
   renderSettings();
@@ -802,11 +847,57 @@ $("saveBtn").addEventListener("click", function(){
       });
   } else {
     saveLS("menu_local_data", DATA);
+    if(SHEET) saveLS("menu_sheet_cache", DATA);
     markDirty(false);
     $("saveBtn").disabled = false;
     $("saveBtn").textContent = "💾 حفظ ونشر";
-    toast("تم الحفظ محليًا ✅ (افتح المنيو وشوف التعديل!)");
+    toast(SHEET ? "اتحفظ للمعاينة محليًا ✅ (للتعميم لكل الزباين عدّل في Google Sheet أو صدّر CSV)" : "تم الحفظ محليًا ✅ (افتح المنيو وشوف التعديل!)");
   }
+});
+
+// Google Sheet Sync & CSV Export
+function csvCell(v){
+  var s = String(v == null ? "" : v);
+  return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+}
+function syncFromSheet(quiet){
+  if(!SHEET) return Promise.resolve();
+  var qStat = $("sheetQuickStatus"), sBox = $("sheetStatusBox");
+  if(qStat){ qStat.hidden = false; qStat.textContent = "جاري السحب من Google Sheet..."; }
+  return window.fetchSheetMenuData().then(function(live){
+    DATA = normalizeData(live);
+    saveLS("menu_sheet_cache", DATA);
+    saveLS("menu_local_data", DATA);
+    markDirty(false);
+    renderAll();
+    var msg = "✅ متزامن لايف مع Google Sheet (" + DATA.items.length + " صنف)";
+    if(qStat){ qStat.textContent = msg; qStat.style.color = "#11573c"; }
+    if(sBox){ sBox.className = "mode-box cloud"; sBox.innerHTML = "<b>" + msg + "</b> — أي تعديل في الشيت هيظهر لكل الزباين فورًا."; }
+    if(!quiet) toast("تم التحديث من Google Sheet ✅");
+  }).catch(function(err){
+    var isPriv = err && err.message === "PRIVATE_OR_HTML";
+    var msg = isPriv
+      ? "⚠️ الشيت لسه خاص (Private) — افتحه واضغط مشاركة ← أي شخص لديه الرابط (مشاهد / Viewer)."
+      : "⚠️ تعذر قراءة الشيت الآن — تأكد إن المشاركة «أي شخص لديه الرابط (Viewer)».";
+    if(qStat){ qStat.textContent = msg; qStat.style.color = "#8e1e11"; }
+    if(sBox){ sBox.className = "mode-box local"; sBox.innerHTML = msg; }
+    if(!quiet) toast("اعمل مشاركة للشيت «أي شخص لديه الرابط» الأول");
+  });
+}
+if($("syncSheetBtn")) $("syncSheetBtn").addEventListener("click", function(){ syncFromSheet(false); });
+if($("syncSheetQuickBtn")) $("syncSheetQuickBtn").addEventListener("click", function(){ syncFromSheet(false); });
+if($("exportCsvBtn")) $("exportCsvBtn").addEventListener("click", function(){
+  var lines = ["القسم,الاسم,الوصف,السعر,متاح,صورة"];
+  DATA.items.forEach(function(it){
+    var img = /^https?:\/\//i.test(it.img || "") ? it.img : "";
+    lines.push([catName(it.cat), it.name, it.desc || "", it.price, it.available ? "نعم" : "لا", img].map(csvCell).join(","));
+  });
+  var blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8" });
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "menu-items-" + new Date().toISOString().slice(0,10) + ".csv";
+  a.click();
+  toast("تم تصدير ملف CSV جاهز للاستيراد في Google Sheet ✅");
 });
 
 // Warn on leaving with unsaved changes
@@ -833,15 +924,27 @@ $("logoutBtn").addEventListener("click", function(){
 });
 
 if(!CLOUD){
-  $("localAuthBox").hidden = false;
-  $("enterDemoBtn").addEventListener("click", function(){
-    sessionStorage.setItem("demo_admin_ok", "1");
-    DATA = normalizeData(loadLS("menu_local_data", null));
-    showApp();
-  });
+  if(SHEET){
+    $("sheetAuthBox").hidden = false;
+    $("openSheetAuthBtn").href = SHEET_URL;
+    $("enterSheetDashBtn").addEventListener("click", function(){
+      sessionStorage.setItem("demo_admin_ok", "1");
+      DATA = normalizeData(loadLS("menu_sheet_cache", null) || loadLS("menu_local_data", null));
+      showApp();
+      syncFromSheet(true);
+    });
+  } else {
+    $("localAuthBox").hidden = false;
+    $("enterDemoBtn").addEventListener("click", function(){
+      sessionStorage.setItem("demo_admin_ok", "1");
+      DATA = normalizeData(loadLS("menu_local_data", null));
+      showApp();
+    });
+  }
   if(sessionStorage.getItem("demo_admin_ok")==="1"){
-    DATA = normalizeData(loadLS("menu_local_data", null));
+    DATA = normalizeData((SHEET && loadLS("menu_sheet_cache", null)) || loadLS("menu_local_data", null));
     showApp();
+    if(SHEET) syncFromSheet(true);
   } else {
     showAuth();
   }

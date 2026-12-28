@@ -1,4 +1,4 @@
-var CACHE_NAME = "hawawshi-admin-v1";
+var CACHE_NAME = "hawawshi-admin-v2";
 var SHELL_URLS = [
   "./admin.html",
   "./index.html",

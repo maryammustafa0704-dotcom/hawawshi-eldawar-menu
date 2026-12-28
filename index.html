@@ -329,11 +329,13 @@ try{
   if(qTbl){F.mode.value="في المطعم";F.table.value=qTbl;save("me",{mode:F.mode.value,table:qTbl,customer:F.customer.value,phone:F.phone.value,address:F.address.value})}
 }catch(e){}
 
-// 1) اعرض المنيو فورًا (من الكاش المحلي أو البيانات الافتراضية)
-var cached = window.isCloudConfigured() ? load("menu_cloud_cache", null) : load("menu_local_data", null);
+// 1) اعرض المنيو فورًا (من الكاش أو البيانات الافتراضية)
+var cached = window.isCloudConfigured()
+  ? load("menu_cloud_cache", null)
+  : (load("menu_sheet_cache", null) || load("menu_local_data", null));
 start(cached || window.cloneDefaultMenu());
 
-// 2) لو Firebase مربوط، اسحب أحدث نسخة لايف من Firestore
+// 2) اسحب أحدث نسخة لايف من Firebase أو Google Sheet
 if(window.isCloudConfigured()){
   var s1 = document.createElement("script");
   s1.src = "https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js";
@@ -359,21 +361,10 @@ if(window.isCloudConfigured()){
     document.head.appendChild(s2);
   };
   document.head.appendChild(s1);
-} else if(window.APP_CONFIG.sheetCsvUrl){
-  fetch(window.APP_CONFIG.sheetCsvUrl).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){
-    var cats=[], catMap={}, items=[];
-    parseCSV(t).slice(1).forEach(function(r,idx){
-      var cn=(r[0]||"").trim(), nm=(r[1]||"").trim(), ds=(r[2]||"").trim(), pr=Number(r[3]);
-      if(cn&&nm&&pr>0){
-        if(!catMap[cn]){catMap[cn]="sc_"+cats.length;cats.push({id:catMap[cn],name:cn});}
-        items.push({id:"si_"+idx,cat:catMap[cn],name:nm,desc:ds,price:pr,available:true,img:""});
-      }
-    });
-    if(items.length){
-      var next = window.cloneDefaultMenu();
-      next.categories=cats; next.items=items;
-      start(next);
-    }
+} else if(window.isSheetConfigured()){
+  window.fetchSheetMenuData().then(function(live){
+    save("menu_sheet_cache", live);
+    start(live);
   }).catch(function(){});
 }
 </script>
