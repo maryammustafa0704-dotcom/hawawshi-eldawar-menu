@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>لوحة تحكم المنيو | إدارة المطعم</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Lalezar&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f7f1e6;--card:#fff;--ink:#1f1611;--muted:#76655a;
+  --red:#a92b16;--red-dark:#7b1d0d;--ember:#ff8a2a;--gold:#ffc36b;
+  --green:#146c4c;--line:#e5d6c0;--warn-bg:#fff5dc;--warn-ink:#6d3b06
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Cairo,Tahoma,sans-serif;padding-bottom:100px}
+button,input,select,textarea{font-family:inherit;font-size:15px}
+button{cursor:pointer}
+[hidden]{display:none!important}
+.wrap{max-width:720px;margin:auto;padding:0 12px}
+
+/* Auth Screen */
+.auth-bg{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(120% 60% at 50% 0%,#ff8a2a 0,#a92b16 32%,#2b100b 75%)}
+.auth-card{width:100%;max-width:420px;background:var(--bg);border:3px solid var(--gold);border-radius:26px;padding:26px 22px;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.auth-card h1{font-family:Lalezar,Cairo,sans-serif;font-weight:400;font-size:44px;color:var(--red);margin:0;text-align:center;line-height:1.1}
+.auth-sub{text-align:center;color:var(--muted);font-size:13.5px;margin:4px 0 18px}
+.mode-box{border-radius:14px;padding:10px 12px;font-size:13px;font-weight:600;margin-bottom:14px;line-height:1.55}
+.mode-box.local{background:var(--warn-bg);border:1.5px solid #ecc06f;color:var(--warn-ink)}
+.mode-box.cloud{background:#e7f6ee;border:1.5px solid #8fd2b4;color:#11573c}
+
+/* App Header */
+.sticky-top{position:sticky;top:0;z-index:5;background:var(--bg)}
+.topbar{background:linear-gradient(135deg,#2b100b,#6d1a0c 55%,#a92b16);color:#fff;border-bottom:4px solid var(--gold);padding:11px 14px}
+.topbar-in{max-width:720px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:8px;min-width:0}
+.brand h1{font-family:Lalezar,Cairo,sans-serif;font-weight:400;font-size:26px;margin:0;line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill{font-size:11px;font-weight:700;border-radius:99px;padding:2px 9px;white-space:nowrap}
+.pill.local{background:rgba(255,195,107,.22);border:1px solid var(--gold);color:#ffe8c7}
+.pill.cloud{background:rgba(20,108,76,.65);border:1px solid #96e0c2;color:#e6fff3}
+.top-actions{display:flex;gap:6px}
+.top-btn{border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;border-radius:10px;padding:5px 10px;font-size:12.5px;font-weight:700;text-decoration:none;white-space:nowrap}
+.top-btn:hover{background:rgba(255,255,255,.22)}
+
+/* Tabs */
+.tabs-bar{background:var(--bg);border-bottom:1px solid var(--line);padding:8px 12px}
+.tabs-in{max-width:720px;margin:auto;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.tab{flex:0 0 auto;border:1.5px solid var(--line);background:#fff;color:var(--ink);border-radius:99px;padding:7px 14px;font-size:13.5px;font-weight:700;white-space:nowrap}
+.tab.active{background:var(--red);border-color:var(--red);color:#fff}
+
+/* Cards & Inputs */
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-top:12px}
+.card h2{font-size:18px;margin:0 0 10px;color:var(--red)}
+.field{display:block;margin-bottom:12px}
+.field:last-child{margin-bottom:0}
+.field>span{display:block;font-size:13px;font-weight:700;margin-bottom:5px;color:#4a3930}
+.field small{display:block;color:var(--muted);font-size:11.5px;margin-top:3px}
+input[type=text],input[type=email],input[type=password],input[type=tel],input[type=number],input[type=url],input[type=search],select,textarea{
+  width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);outline:none
+}
+input:focus,select:focus,textarea:focus{border-color:var(--red)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:480px){.row2{grid-template-columns:1fr}}
+
+/* Buttons */
+.btn{border:0;border-radius:12px;padding:10px 16px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
+.btn-primary{background:var(--red);color:#fff}
+.btn-green{background:var(--green);color:#fff}
+.btn-soft{background:#fff;border:1.5px solid var(--line);color:var(--ink)}
+.btn-danger{background:#fdecea;border:1.5px solid #f0b5ae;color:#8e1e11}
+.btn-full{width:100%;padding:13px}
+.btn-sm{padding:6px 10px;font-size:12.5px;border-radius:9px}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+
+/* KPIs & Filter */
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}
+.kpi b{display:block;font-size:22px;color:var(--red);line-height:1.1}
+.kpi span{font-size:12px;color:var(--muted);font-weight:700}
+.filters{display:flex;gap:6px;overflow-x:auto;margin-top:10px;scrollbar-width:none;padding-bottom:2px}
+.chip{flex:0 0 auto;border:1.5px solid var(--line);background:#fff;color:var(--ink);border-radius:99px;padding:5px 12px;font-size:12.5px;font-weight:700}
+.chip.active{background:#fff1e7;border-color:var(--red);color:var(--red)}
+
+/* Item Card */
+.it-list{display:flex;flex-direction:column;gap:9px;margin-top:10px}
+.it{background:#fff;border:1px solid var(--line);border-radius:16px;padding:11px;display:flex;gap:10px;align-items:flex-start}
+.it.out{background:#faf6f0;opacity:.82}
+.it-img{width:60px;height:60px;border-radius:12px;object-fit:cover;flex:0 0 60px;border:1px solid var(--line);background:#f3eadc;display:flex;align-items:center;justify-content:center;color:#c2ad92;font-size:22px}
+.it-body{flex:1;min-width:0}
+.it-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.it-name{font-weight:800;font-size:15.5px;line-height:1.3}
+.it-price{font-weight:900;color:var(--red);white-space:nowrap;font-size:15px}
+.it-desc{font-size:12.5px;color:var(--muted);margin-top:2px}
+.it-cat{display:inline-block;margin-top:5px;font-size:11px;font-weight:700;background:#f4ece0;color:#665448;border-radius:99px;padding:2px 8px}
+.it-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;margin-top:9px;padding-top:8px;border-top:1px dashed var(--line)}
+.it-btns{display:flex;gap:5px;flex-wrap:wrap}
+
+/* Toggle Switch */
+.sw{display:inline-flex;align-items:center;gap:7px;cursor:pointer;font-size:12.5px;font-weight:700;user-select:none}
+.sw input{position:absolute;opacity:0;width:0;height:0}
+.sw-track{width:44px;height:24px;border-radius:99px;background:#c9beb2;position:relative;transition:.18s}
+.sw-track::after{content:"";position:absolute;top:3px;right:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.18s;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.sw input:checked+.sw-track{background:var(--green)}
+.sw input:checked+.sw-track::after{right:23px}
+
+/* Categories */
+.cat-row{display:flex;align-items:center;gap:8px;padding:10px;border:1px solid var(--line);border-radius:14px;background:#fff;margin-top:8px}
+.cat-row input{flex:1;padding:7px 10px}
+.cat-count{font-size:12px;font-weight:700;color:var(--muted);white-space:nowrap}
+
+/* Sticky Save Bar */
+.savebar{position:fixed;bottom:0;left:0;right:0;z-index:8;background:#fff;border-top:2px solid var(--gold);box-shadow:0 -8px 28px rgba(0,0,0,.14);padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+.savebar-in{max-width:720px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.savebar-msg{font-size:13px;font-weight:700;color:var(--warn-ink)}
+
+/* Modal Sheet */
+.shade{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--bg);width:100%;max-width:560px;max-height:93vh;overflow:auto;border-radius:22px 22px 0 0;padding:16px}
+.sheet-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.sheet-head h3{margin:0;color:var(--red);font-size:20px}
+.img-preview{display:flex;align-items:center;gap:12px;margin-top:8px}
+.img-preview img{width:76px;height:76px;border-radius:14px;object-fit:cover;border:1.5px solid var(--line);background:#fff}
+
+/* Code / Setup */
+pre{background:#231814;color:#ffe6c6;border-radius:12px;padding:12px;overflow:auto;font-size:12px;direction:ltr;text-align:left;line-height:1.55;margin:8px 0}
+.meter{height:8px;border-radius:99px;background:#e8dccb;overflow:hidden;margin-top:6px}
+.meter>div{height:100%;background:var(--green);transition:.2s}
+.meter>div.warn{background:#e08a18}
+.meter>div.bad{background:var(--red)}
+.link-box{display:flex;gap:6px;align-items:center;margin-top:6px}
+.link-box input{direction:ltr;font-family:monospace;font-size:13px}
+.toast{position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:50;background:#1f1611;color:#fff;padding:10px 18px;border-radius:99px;font-size:13.5px;font-weight:700;box-shadow:0 10px 28px rgba(0,0,0,.35);border:1.5px solid var(--gold);white-space:nowrap}
+.err-text{color:var(--red);font-size:13px;font-weight:700;min-height:1.4em;margin:6px 0}
+</style>
+</head>
+<body>
+
+<!-- AUTH SCREEN -->
+<div id="authScreen" class="auth-bg">
+  <div class="auth-card">
+    <h1 id="authBrand">لوحة الإدارة</h1>
+    <p class="auth-sub">إدارة الأصناف والأسعار وحالة المطعم بسهولة من الموبايل</p>
+
+    <div id="localAuthBox" hidden>
+      <div class="mode-box local">
+        🧪 <b>وضع المعاينة المحلي:</b> تقدر تجرّب كل مميزات لوحة التحكم فورًا، وأي تعديل هيتحفظ على جهازك ده ويظهر مباشرة في صفحة المنيو.<br>
+        ولما تجهّز حساب Firebase مجاني، التعديلات هتسمّع لكل العملاء أونلاين وتتقفل بباسورد حقيقي.
+      </div>
+      <button type="button" class="btn btn-primary btn-full" id="enterDemoBtn">دخول للوحة التحكم (تجريبي)</button>
+    </div>
+
+    <form id="loginForm" hidden>
+      <div class="mode-box cloud">🔒 <b>الربط السحابي مفعّل:</b> سجّل دخول بحساب صاحب المطعم عشان التعديلات تتنشر فورًا لكل العملاء.</div>
+      <label class="field"><span>البريد الإلكتروني</span><input type="email" id="loginEmail" required placeholder="owner@gmail.com" dir="ltr"></label>
+      <label class="field"><span>كلمة السر</span><input type="password" id="loginPass" required placeholder="••••••••" dir="ltr"></label>
+      <div class="err-text" id="loginErr"></div>
+      <button type="submit" class="btn btn-primary btn-full" id="loginBtn">دخول للوحة التحكم</button>
+      <button type="button" class="btn btn-soft btn-full" id="forgotBtn" style="margin-top:8px">نسيت كلمة السر؟</button>
+    </form>
+
+    <div style="text-align:center;margin-top:14px">
+      <a href="./index.html" style="color:var(--red);font-weight:700;font-size:13.5px;text-decoration:none">→ رجوع للمنيو</a>
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN APP -->
+<div id="app" hidden>
+  <div class="sticky-top">
+    <header class="topbar">
+      <div class="topbar-in">
+        <div class="brand">
+          <h1 id="topTitle">إدارة المنيو</h1>
+          <span id="modePill" class="pill local">معاينة محلية</span>
+        </div>
+        <div class="top-actions">
+          <a class="top-btn" href="./index.html" target="_blank" rel="noopener">شوف المنيو ↗</a>
+          <button type="button" class="top-btn" id="logoutBtn">خروج</button>
+        </div>
+      </div>
+    </header>
+
+    <nav class="tabs-bar">
+      <div class="tabs-in">
+        <button type="button" class="tab active" data-tab="items">🍽 الأصناف</button>
+        <button type="button" class="tab" data-tab="cats">📂 الأقسام</button>
+        <button type="button" class="tab" data-tab="settings">🏪 بيانات المطعم</button>
+        <button type="button" class="tab" data-tab="sync">☁️ الربط والنسخ</button>
+      </div>
+    </nav>
+  </div>
+
+  <main class="wrap">
+    <!-- TAB: ITEMS -->
+    <section id="tab-items">
+      <div class="kpis">
+        <div class="kpi"><b id="kTotal">0</b><span>إجمالي الأصناف</span></div>
+        <div class="kpi"><b id="kAvail" style="color:var(--green)">0</b><span>متاح الآن</span></div>
+        <div class="kpi"><b id="kOut" style="color:#8e1e11">0</b><span>خلصان</span></div>
+      </div>
+
+      <div class="card">
+        <div class="row2" style="align-items:center">
+          <input type="search" id="itemSearch" placeholder="ابحث عن صنف...">
+          <button type="button" class="btn btn-primary" id="newItemBtn">＋ إضافة صنف جديد</button>
+        </div>
+        <div class="filters" id="catFilters"></div>
+        <div class="filters">
+          <button type="button" class="chip active" data-st="all">الكل</button>
+          <button type="button" class="chip" data-st="on">متاح فقط</button>
+          <button type="button" class="chip" data-st="off">خلصان فقط</button>
+        </div>
+      </div>
+
+      <div class="it-list" id="itemList"></div>
+    </section>
+
+    <!-- TAB: CATEGORIES -->
+    <section id="tab-cats" hidden>
+      <div class="card">
+        <h2>إضافة قسم جديد</h2>
+        <div style="display:flex;gap:8px">
+          <input type="text" id="newCatName" placeholder="مثلاً: المشويات، الحلويات، العروض...">
+          <button type="button" class="btn btn-primary" id="addCatBtn" style="white-space:nowrap">＋ إضافة</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>الأقسام الحالية (الترتيب كما يظهر للعميل)</h2>
+        <div id="catList"></div>
+      </div>
+    </section>
+
+    <!-- TAB: SETTINGS -->
+    <section id="tab-settings" hidden>
+      <div class="card">
+        <h2>حالة استقبال الطلبات</h2>
+        <label class="sw" style="justify-content:space-between;width:100%;font-size:15px">
+          <span id="openLabel">المطعم مفتوح ويستقبل الطلبات</span>
+          <input type="checkbox" id="setIsOpen"><span class="sw-track"></span>
+        </label>
+        <label class="field" style="margin-top:10px">
+          <span>رسالة تظهر لو المطعم مغلق</span>
+          <input type="text" id="setClosedMsg">
+        </label>
+      </div>
+
+      <div class="card">
+        <h2>البيانات الأساسية</h2>
+        <label class="field"><span>اسم المطعم</span><input type="text" id="setName"></label>
+        <label class="field"><span>الوصف القصير تحت الاسم</span><input type="text" id="setTagline"></label>
+        <label class="field"><span>العنوان ومواعيد العمل</span><input type="text" id="setAddr"></label>
+        <div class="row2">
+          <label class="field"><span>رقم الواتساب (بكود الدولة)</span><input type="tel" id="setPhone" dir="ltr" placeholder="201281723411"><small>مثلاً لمصر: 20 ثم الرقم بدون صفر</small></label>
+          <label class="field"><span>رسوم التوصيل (جنيه)</span><input type="number" id="setFee" min="0" step="1"><small>0 = بدون إضافة رسوم توصيل</small></label>
+        </div>
+        <label class="field"><span>إعلان / عرض يظهر أعلى المنيو (اختياري)</span><input type="text" id="setNotice" placeholder="مثلاً: عرض الافتتاح خصم 15% على المشويات 🔥"></label>
+        <label class="sw" style="justify-content:space-between;width:100%">
+          <span>إظهار شارة «منيو تجريبي»</span>
+          <input type="checkbox" id="setDemo"><span class="sw-track"></span>
+        </label>
+      </div>
+
+      <div class="card">
+        <h2>روابط المنيو والـ QR</h2>
+        <small style="color:var(--muted)">الرابط العام (مربوط بالـ QR الحالي):</small>
+        <div class="link-box"><input type="text" id="publicUrl" readonly><button type="button" class="btn btn-soft btn-sm" data-copy="publicUrl">نسخ</button></div>
+        <small style="color:var(--muted);display:block;margin-top:8px">مثال رابط مخصص لترابيزة رقم 1:</small>
+        <div class="link-box"><input type="text" id="tableUrl" readonly><button type="button" class="btn btn-soft btn-sm" data-copy="tableUrl">نسخ</button></div>
+      </div>
+    </section>
+
+    <!-- TAB: SYNC & BACKUP -->
+    <section id="tab-sync" hidden>
+      <div class="card">
+        <h2>حجم البيانات (مناسب لـ Firestore)</h2>
+        <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700">
+          <span id="sizeText">0 KB</span><span style="color:var(--muted)">الحد الآمن: 900 KB</span>
+        </div>
+        <div class="meter"><div id="sizeBar" style="width:2%"></div></div>
+        <small style="color:var(--muted);display:block;margin-top:6px">الصور اللي بترفعها من الموبايل بتتضغط تلقائيًا. لو عندك صور كتير جدًا، الأفضل تستخدم روابط صور خارجية (URL).</small>
+      </div>
+
+      <div class="card">
+        <h2>النسخ الاحتياطي</h2>
+        <div class="row2">
+          <button type="button" class="btn btn-soft" id="exportBtn">⬇️ تحميل نسخة احتياطية (JSON)</button>
+          <label class="btn btn-soft" style="margin:0">⬆️ استرجاع من ملف JSON<input type="file" id="importFile" accept=".json,application/json" hidden></label>
+        </div>
+        <button type="button" class="btn btn-danger btn-full" id="resetBtn" style="margin-top:10px">إرجاع البيانات الافتراضية</button>
+      </div>
+
+      <div class="card">
+        <h2>ربط Firebase (مجاني بدون بطاقة بنكية)</h2>
+        <p style="font-size:13.5px;margin:0 0 8px;line-height:1.65">
+          عشان التعديلات تظهر لكل العملاء أونلاين ولوحة التحكم تتقفل بإيميل وباسورد لصاحب المحل:
+        </p>
+        <ol style="font-size:13.5px;padding-right:20px;line-height:1.8;margin:0 0 10px">
+          <li>افتح <b>console.firebase.google.com</b> واعمل مشروع جديد (Spark مجاني).</li>
+          <li>فعّل <b>Authentication → Email/Password</b> وضيف إيميل وباسورد صاحب المحل.</li>
+          <li>فعّل <b>Firestore Database</b> والصق قواعد الأمان دي في تبويب <b>Rules</b>:</li>
+        </ol>
+        <pre id="rulesCode">rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /menu/{docId} {
+      allow read: if true;
+      allow write: if request.auth != null
+        &amp;&amp; request.auth.token.email == "OWNER_EMAIL@gmail.com";
+    }
+  }
+}</pre>
+        <button type="button" class="btn btn-soft btn-sm" id="copyRulesBtn">📋 نسخ قواعد الأمان</button>
+        <p style="font-size:13.5px;margin:12px 0 4px">4. من <b>Project Settings → Web App</b>، الصق بيانات Firebase في ملف <b>config.js</b>:</p>
+        <pre id="cfgCode">firebase: {
+  apiKey: "...",
+  authDomain: "...",
+  projectId: "...",
+  appId: "..."
+}</pre>
+        <small style="color:var(--muted)">موجود دليل كامل خطوة بخطوة داخل الريبو باسم <b>FIREBASE_SETUP.md</b>.</small>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- STICKY SAVE BAR -->
+<div id="saveBar" class="savebar" hidden>
+  <div class="savebar-in">
+    <span class="savebar-msg" id="saveMsg">فيه تعديلات لسه ما اتحفظتش</span>
+    <button type="button" class="btn btn-green" id="saveBtn">💾 حفظ ونشر</button>
+  </div>
+</div>
+
+<!-- ITEM MODAL -->
+<div id="itemModal" class="shade" hidden>
+  <div class="sheet">
+    <div class="sheet-head">
+      <h3 id="modalTitle">إضافة صنف</h3>
+      <button type="button" class="btn btn-soft btn-sm" id="closeModalBtn">إغلاق</button>
+    </div>
+    <form id="itemForm">
+      <input type="hidden" id="edId">
+      <label class="field"><span>اسم الصنف *</span><input type="text" id="edName" required placeholder="مثلاً: حواوشي مخصوص"></label>
+      <div class="row2">
+        <label class="field"><span>القسم *</span><select id="edCat" required></select></label>
+        <label class="field"><span>السعر (جنيه) *</span><input type="number" id="edPrice" required min="1" step="0.5" placeholder="100"></label>
+      </div>
+      <label class="field"><span>الوصف (اختياري)</span><input type="text" id="edDesc" placeholder="مثلاً: لحمة بلدي بالجبنة"></label>
+      <label class="field">
+        <span>صورة الصنف (اختياري)</span>
+        <input type="url" id="edImgUrl" dir="ltr" placeholder="https://... رابط صورة أو ارفع من الموبايل">
+        <div class="img-preview">
+          <img id="edPreview" alt="" hidden>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <label class="btn btn-soft btn-sm" style="margin:0">📷 ارفع صورة<input type="file" id="edImgFile" accept="image/*" hidden></label>
+            <button type="button" class="btn btn-danger btn-sm" id="clearImgBtn" hidden>حذف الصورة</button>
+          </div>
+        </div>
+        <small id="imgInfo">بتتضغط تلقائيًا لمقاس سريع للموبايل.</small>
+      </label>
+      <label class="sw" style="justify-content:space-between;width:100%;margin:6px 0 14px">
+        <span>متاح للطلب الآن</span>
+        <input type="checkbox" id="edAvail" checked><span class="sw-track"></span>
+      </label>
+      <button type="submit" class="btn btn-primary btn-full">حفظ الصنف</button>
+    </form>
+  </div>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+
+<script src="./config.js"></script>
+<script>
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return "&#"+c.charCodeAt(0)+";"})}
+function normDigits(s){return String(s||"").replace(/[٠-٩]/g,function(d){return "٠١٢٣٤٥٦٧٨٩".indexOf(d)})}
+function uid(p){return p+"_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(2,6)}
+function toast(msg){var t=$("toast");t.textContent=msg;t.hidden=false;clearTimeout(t._tm);t._tm=setTimeout(function(){t.hidden=true},2600)}
+function loadLS(k,f){try{var v=localStorage.getItem(k);return v?JSON.parse(v):f}catch(e){return f}}
+function saveLS(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){toast("تنبيه: مساحة التخزين على الجهاز ممتلئة")}}
+function safeImg(u){var s=String(u||"").trim();return (/^https?:\/\//i.test(s)||/^data:image\/(jpeg|jpg|png|webp|gif);base64,/i.test(s))?s:""}
+
+var CLOUD = window.isCloudConfigured();
+var db = null, auth = null;
+var DATA = window.cloneDefaultMenu();
+var dirty = false;
+var activeCatFilter = "all";
+var activeStatusFilter = "all";
+var editingImgData = "";
+
+function normalizeData(raw){
+  var d = window.cloneDefaultMenu();
+  if(!raw || typeof raw !== "object") return d;
+  if(raw.settings){Object.keys(d.settings).forEach(function(k){if(raw.settings[k]!==undefined&&raw.settings[k]!==null)d.settings[k]=raw.settings[k]})}
+  if(Array.isArray(raw.categories)&&raw.categories.length){d.categories=raw.categories.filter(function(c){return c&&c.id&&c.name})}
+  if(Array.isArray(raw.items)){
+    d.items=raw.items.filter(function(it){return it&&it.name&&Number(it.price)>0}).map(function(it,idx){
+      return {id:it.id||("i_"+idx),cat:it.cat||(d.categories[0]?d.categories[0].id:"c1"),name:String(it.name),desc:String(it.desc||""),price:Number(it.price),available:it.available!==false,img:safeImg(it.img)};
+    });
+  }
+  return d;
+}
+
+function markDirty(state){
+  dirty = state;
+  $("saveBar").hidden = !state;
+  updateSizeMeter();
+}
+
+function updateSizeMeter(){
+  var bytes = new Blob([JSON.stringify(DATA)]).size;
+  var kb = (bytes/1024).toFixed(1);
+  var pct = Math.min(100, (bytes/(900*1024))*100);
+  $("sizeText").textContent = kb + " KB";
+  var bar = $("sizeBar");
+  bar.style.width = Math.max(2, pct) + "%";
+  bar.className = pct>85?"bad":pct>60?"warn":"";
+}
+
+function renderAll(){
+  $("topTitle").textContent = DATA.settings.name || "إدارة المنيو";
+  $("authBrand").textContent = DATA.settings.name || "لوحة الإدارة";
+  $("modePill").textContent = CLOUD ? "سحابي (Firebase)" : "معاينة محلية";
+  $("modePill").className = "pill " + (CLOUD ? "cloud" : "local");
+  renderItems();
+  renderCats();
+  renderSettings();
+  updateSizeMeter();
+}
+
+function catName(id){
+  var c = DATA.categories.find(function(x){return x.id===id});
+  return c ? c.name : "بدون قسم";
+}
+
+function renderItems(){
+  var total = DATA.items.length;
+  var avail = DATA.items.filter(function(i){return i.available}).length;
+  $("kTotal").textContent = total;
+  $("kAvail").textContent = avail;
+  $("kOut").textContent = total - avail;
+
+  var cf = [{id:"all",name:"كل الأقسام"}].concat(DATA.categories);
+  $("catFilters").innerHTML = cf.map(function(c){
+    return '<button type="button" class="chip'+(activeCatFilter===c.id?' active':'')+'" data-cf="'+esc(c.id)+'">'+esc(c.name)+'</button>';
+  }).join("");
+
+  var q = $("itemSearch").value.trim().toLowerCase();
+  var filtered = DATA.items.filter(function(it){
+    if(activeCatFilter!=="all" && it.cat!==activeCatFilter) return false;
+    if(activeStatusFilter==="on" && !it.available) return false;
+    if(activeStatusFilter==="off" && it.available) return false;
+    if(q && (it.name+" "+it.desc).toLowerCase().indexOf(q)<0) return false;
+    return true;
+  });
+
+  if(!filtered.length){
+    $("itemList").innerHTML = '<div class="card" style="text-align:center;color:var(--muted)">مفيش أصناف مطابقة للفلتر ده</div>';
+    return;
+  }
+
+  $("itemList").innerHTML = filtered.map(function(it){
+    var img = safeImg(it.img);
+    var thumb = img ? '<img class="it-img" src="'+esc(img)+'" alt="">' : '<div class="it-img">🍽</div>';
+    var idx = DATA.items.indexOf(it);
+    return '<div class="it'+(it.available?'':' out')+'" data-id="'+esc(it.id)+'">'+thumb+
+      '<div class="it-body">'+
+        '<div class="it-top"><div class="it-name">'+esc(it.name)+'</div><div class="it-price">'+it.price+' ج</div></div>'+
+        (it.desc?'<div class="it-desc">'+esc(it.desc)+'</div>':'')+
+        '<span class="it-cat">'+esc(catName(it.cat))+'</span>'+
+        '<div class="it-actions">'+
+          '<label class="sw"><input type="checkbox" data-act="toggle" '+(it.available?'checked':'')+'><span class="sw-track"></span><span>'+(it.available?'متاح':'خلصان')+'</span></label>'+
+          '<div class="it-btns">'+
+            '<button type="button" class="btn btn-soft btn-sm" data-act="up" '+(idx<=0?'disabled':'')+' title="لفوق">↑</button>'+
+            '<button type="button" class="btn btn-soft btn-sm" data-act="down" '+(idx>=DATA.items.length-1?'disabled':'')+' title="لتحت">↓</button>'+
+            '<button type="button" class="btn btn-soft btn-sm" data-act="edit">تعديل</button>'+
+            '<button type="button" class="btn btn-danger btn-sm" data-act="del">حذف</button>'+
+          '</div>'+
+        '</div>'+
+      '</div></div>';
+  }).join("");
+}
+
+function renderCats(){
+  $("catList").innerHTML = DATA.categories.map(function(c, idx){
+    var cnt = DATA.items.filter(function(i){return i.cat===c.id}).length;
+    return '<div class="cat-row" data-cid="'+esc(c.id)+'">'+
+      '<input type="text" value="'+esc(c.name)+'" data-cact="rename" aria-label="اسم القسم">'+
+      '<span class="cat-count">'+cnt+' صنف</span>'+
+      '<button type="button" class="btn btn-soft btn-sm" data-cact="up" '+(idx===0?'disabled':'')+'>↑</button>'+
+      '<button type="button" class="btn btn-soft btn-sm" data-cact="down" '+(idx===DATA.categories.length-1?'disabled':'')+'>↓</button>'+
+      '<button type="button" class="btn btn-danger btn-sm" data-cact="del">حذف</button>'+
+    '</div>';
+  }).join("");
+}
+
+function renderSettings(){
+  var s = DATA.settings;
+  $("setIsOpen").checked = s.isOpen !== false;
+  $("openLabel").textContent = (s.isOpen !== false) ? "✅ المطعم مفتوح ويستقبل الطلبات" : "⛔ المطعم مغلق مؤقتًا";
+  $("setClosedMsg").value = s.closedMsg || "";
+  $("setName").value = s.name || "";
+  $("setTagline").value = s.tagline || "";
+  $("setAddr").value = s.address || "";
+  $("setPhone").value = s.phone || "";
+  $("setFee").value = Number(s.deliveryFee) || 0;
+  $("setNotice").value = s.notice || "";
+  $("setDemo").checked = !!s.showDemoBadge;
+
+  var base = location.href.split("?")[0].split("#")[0].replace(/admin\.html$/i, "");
+  $("publicUrl").value = base;
+  $("tableUrl").value = base + "?table=1";
+}
+
+// Tabs
+document.querySelectorAll(".tab").forEach(function(btn){
+  btn.addEventListener("click", function(){
+    document.querySelectorAll(".tab").forEach(function(b){b.classList.remove("active")});
+    btn.classList.add("active");
+    ["items","cats","settings","sync"].forEach(function(t){$("tab-"+t).hidden = (t!==btn.dataset.tab)});
+  });
+});
+
+// Filters & Search
+$("itemSearch").addEventListener("input", renderItems);
+$("catFilters").addEventListener("click", function(e){
+  var b = e.target.closest("[data-cf]");
+  if(!b) return;
+  activeCatFilter = b.dataset.cf;
+  renderItems();
+});
+document.querySelectorAll("[data-st]").forEach(function(b){
+  b.addEventListener("click", function(){
+    document.querySelectorAll("[data-st]").forEach(function(x){x.classList.remove("active")});
+    b.classList.add("active");
+    activeStatusFilter = b.dataset.st;
+    renderItems();
+  });
+});
+
+// Item Actions
+$("itemList").addEventListener("change", function(e){
+  if(e.target.dataset.act === "toggle"){
+    var id = e.target.closest("[data-id]").dataset.id;
+    var it = DATA.items.find(function(x){return x.id===id});
+    if(it){ it.available = e.target.checked; markDirty(true); renderItems(); toast(it.available?"اتعلم كـ متاح ✅":"اتعلم كـ خلصان"); }
+  }
+});
+$("itemList").addEventListener("click", function(e){
+  var b = e.target.closest("[data-act]");
+  if(!b || b.dataset.act==="toggle") return;
+  var id = b.closest("[data-id]").dataset.id;
+  var idx = DATA.items.findIndex(function(x){return x.id===id});
+  if(idx<0) return;
+  var act = b.dataset.act;
+  if(act==="edit"){ openItemModal(DATA.items[idx]); }
+  else if(act==="del"){
+    if(confirm("متأكد إنك عايز تحذف «"+DATA.items[idx].name+"»؟")){
+      DATA.items.splice(idx,1); markDirty(true); renderItems(); toast("تم حذف الصنف");
+    }
+  }
+  else if(act==="up" && idx>0){ var tmp=DATA.items[idx-1]; DATA.items[idx-1]=DATA.items[idx]; DATA.items[idx]=tmp; markDirty(true); renderItems(); }
+  else if(act==="down" && idx<DATA.items.length-1){ var t2=DATA.items[idx+1]; DATA.items[idx+1]=DATA.items[idx]; DATA.items[idx]=t2; markDirty(true); renderItems(); }
+});
+
+// Modal Open / Save
+function updateModalPreview(){
+  var u = safeImg(editingImgData || $("edImgUrl").value.trim());
+  $("edPreview").src = u;
+  $("edPreview").hidden = !u;
+  $("clearImgBtn").hidden = !u;
+}
+function openItemModal(it){
+  $("edCat").innerHTML = DATA.categories.map(function(c){return '<option value="'+esc(c.id)+'">'+esc(c.name)+'</option>'}).join("");
+  if(it){
+    $("modalTitle").textContent = "تعديل الصنف";
+    $("edId").value = it.id;
+    $("edName").value = it.name;
+    $("edCat").value = it.cat;
+    $("edPrice").value = it.price;
+    $("edDesc").value = it.desc || "";
+    $("edAvail").checked = it.available !== false;
+    if(/^data:/i.test(it.img||"")){ editingImgData = it.img; $("edImgUrl").value = ""; }
+    else { editingImgData = ""; $("edImgUrl").value = it.img || ""; }
+  } else {
+    $("modalTitle").textContent = "إضافة صنف جديد";
+    $("edId").value = "";
+    $("edName").value = "";
+    $("edCat").value = (activeCatFilter!=="all" ? activeCatFilter : (DATA.categories[0]?DATA.categories[0].id:""));
+    $("edPrice").value = "";
+    $("edDesc").value = "";
+    $("edAvail").checked = true;
+    editingImgData = "";
+    $("edImgUrl").value = "";
+  }
+  $("imgInfo").textContent = "بتتضغط تلقائيًا لمقاس سريع للموبايل.";
+  updateModalPreview();
+  $("itemModal").hidden = false;
+}
+$("newItemBtn").addEventListener("click", function(){ openItemModal(null); });
+$("closeModalBtn").addEventListener("click", function(){ $("itemModal").hidden = true; });
+$("itemModal").addEventListener("click", function(e){ if(e.target===$("itemModal")) $("itemModal").hidden = true; });
+$("edImgUrl").addEventListener("input", function(){ editingImgData = ""; updateModalPreview(); });
+$("clearImgBtn").addEventListener("click", function(){ editingImgData = ""; $("edImgUrl").value = ""; $("edImgFile").value = ""; updateModalPreview(); });
+
+// Client-side image compression (no Storage billing needed)
+$("edImgFile").addEventListener("change", function(e){
+  var file = e.target.files && e.target.files[0];
+  if(!file) return;
+  var reader = new FileReader();
+  reader.onload = function(ev){
+    var img = new Image();
+    img.onload = function(){
+      var maxDim = 420;
+      var w = img.width, h = img.height;
+      if(w > maxDim || h > maxDim){
+        if(w > h){ h = Math.round(h * maxDim / w); w = maxDim; }
+        else { w = Math.round(w * maxDim / h); h = maxDim; }
+      }
+      var cv = document.createElement("canvas");
+      cv.width = w; cv.height = h;
+      cv.getContext("2d").drawImage(img, 0, 0, w, h);
+      var dataUrl = cv.toDataURL("image/jpeg", 0.62);
+      editingImgData = dataUrl;
+      $("edImgUrl").value = "";
+      $("imgInfo").textContent = "تم ضغط الصورة بنجاح (" + Math.round((dataUrl.length*0.75)/1024) + " KB)";
+      updateModalPreview();
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+});
+
+$("itemForm").addEventListener("submit", function(e){
+  e.preventDefault();
+  var name = $("edName").value.trim();
+  var price = Number(normDigits($("edPrice").value));
+  if(!name || !(price > 0)){ toast("اكتب اسم الصنف وسعر صحيح"); return; }
+  var id = $("edId").value;
+  var obj = {
+    id: id || uid("i"),
+    cat: $("edCat").value || (DATA.categories[0] ? DATA.categories[0].id : "c1"),
+    name: name,
+    desc: $("edDesc").value.trim(),
+    price: price,
+    available: $("edAvail").checked,
+    img: safeImg(editingImgData || $("edImgUrl").value.trim())
+  };
+  if(id){
+    var idx = DATA.items.findIndex(function(x){return x.id===id});
+    if(idx>=0) DATA.items[idx] = obj;
+  } else {
+    DATA.items.push(obj);
+  }
+  $("itemModal").hidden = true;
+  markDirty(true);
+  renderItems();
+  toast(id ? "تم تعديل الصنف" : "تم إضافة الصنف — اضغط حفظ ونشر");
+});
+
+// Categories
+$("addCatBtn").addEventListener("click", function(){
+  var nm = $("newCatName").value.trim();
+  if(!nm) return;
+  DATA.categories.push({ id: uid("c"), name: nm });
+  $("newCatName").value = "";
+  markDirty(true);
+  renderCats();
+  renderItems();
+  toast("تم إضافة القسم");
+});
+$("catList").addEventListener("input", function(e){
+  if(e.target.dataset.cact==="rename"){
+    var cid = e.target.closest("[data-cid]").dataset.cid;
+    var c = DATA.categories.find(function(x){return x.id===cid});
+    if(c){ c.name = e.target.value; markDirty(true); renderItems(); }
+  }
+});
+$("catList").addEventListener("click", function(e){
+  var b = e.target.closest("button[data-cact]");
+  if(!b) return;
+  var cid = b.closest("[data-cid]").dataset.cid;
+  var idx = DATA.categories.findIndex(function(x){return x.id===cid});
+  if(idx<0) return;
+  var act = b.dataset.cact;
+  if(act==="up" && idx>0){ var t=DATA.categories[idx-1]; DATA.categories[idx-1]=DATA.categories[idx]; DATA.categories[idx]=t; markDirty(true); renderCats(); renderItems(); }
+  else if(act==="down" && idx<DATA.categories.length-1){ var t2=DATA.categories[idx+1]; DATA.categories[idx+1]=DATA.categories[idx]; DATA.categories[idx]=t2; markDirty(true); renderCats(); renderItems(); }
+  else if(act==="del"){
+    if(DATA.categories.length<=1){ toast("لازم يفضل قسم واحد على الأقل"); return; }
+    var cnt = DATA.items.filter(function(i){return i.cat===cid}).length;
+    var msg = cnt ? ("القسم ده فيه "+cnt+" صنف. هيتم حذف القسم ونقل الأصناف لأول قسم تاني. متأكد؟") : ("متأكد إنك عايز تحذف قسم «"+DATA.categories[idx].name+"»؟");
+    if(!confirm(msg)) return;
+    DATA.categories.splice(idx,1);
+    var fallback = DATA.categories[0].id;
+    DATA.items.forEach(function(i){ if(i.cat===cid) i.cat = fallback; });
+    if(activeCatFilter===cid) activeCatFilter="all";
+    markDirty(true); renderCats(); renderItems(); toast("تم حذف القسم");
+  }
+});
+
+// Settings inputs
+function bindSetting(id, key, transform){
+  $(id).addEventListener($(id).type==="checkbox"?"change":"input", function(){
+    var v = $(id).type==="checkbox" ? $(id).checked : $(id).value;
+    if(transform) v = transform(v);
+    DATA.settings[key] = v;
+    if(id==="setIsOpen") $("openLabel").textContent = v ? "✅ المطعم مفتوح ويستقبل الطلبات" : "⛔ المطعم مغلق مؤقتًا";
+    if(id==="setName") $("topTitle").textContent = v || "إدارة المنيو";
+    markDirty(true);
+  });
+}
+bindSetting("setIsOpen","isOpen");
+bindSetting("setClosedMsg","closedMsg");
+bindSetting("setName","name");
+bindSetting("setTagline","tagline");
+bindSetting("setAddr","address");
+bindSetting("setPhone","phone", function(v){ return normDigits(v).replace(/\D/g,""); });
+bindSetting("setFee","deliveryFee", function(v){ return Math.max(0, Number(normDigits(v))||0); });
+bindSetting("setNotice","notice");
+bindSetting("setDemo","showDemoBadge");
+
+// Copy buttons
+document.addEventListener("click", function(e){
+  var b = e.target.closest("[data-copy]");
+  if(!b) return;
+  var inp = $(b.dataset.copy);
+  navigator.clipboard.writeText(inp.value).then(function(){ toast("تم النسخ ✅"); }).catch(function(){ inp.select(); document.execCommand("copy"); toast("تم النسخ ✅"); });
+});
+$("copyRulesBtn").addEventListener("click", function(){
+  var txt = $("rulesCode").textContent;
+  navigator.clipboard.writeText(txt).then(function(){ toast("تم نسخ قواعد الأمان ✅"); }).catch(function(){ toast("انسخ النص يدويًا"); });
+});
+
+// Backup / Restore / Reset
+$("exportBtn").addEventListener("click", function(){
+  var blob = new Blob([JSON.stringify(DATA, null, 2)], {type:"application/json"});
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "menu-backup-" + new Date().toISOString().slice(0,10) + ".json";
+  a.click();
+  toast("تم تحميل النسخة الاحتياطية");
+});
+$("importFile").addEventListener("change", function(e){
+  var f = e.target.files && e.target.files[0];
+  if(!f) return;
+  var r = new FileReader();
+  r.onload = function(){
+    try{
+      DATA = normalizeData(JSON.parse(r.result));
+      markDirty(true); renderAll(); toast("تم استرجاع النسخة — اضغط حفظ ونشر");
+    }catch(err){ toast("الملف غير صالح"); }
+  };
+  r.readAsText(f);
+  e.target.value = "";
+});
+$("resetBtn").addEventListener("click", function(){
+  if(!confirm("متأكد إنك عايز ترجّع البيانات الافتراضية؟ ده هيستبدل التعديلات الحالية.")) return;
+  DATA = window.cloneDefaultMenu();
+  markDirty(true); renderAll(); toast("تم الإرجاع — اضغط حفظ ونشر");
+});
+
+// SAVE / PUBLISH
+$("saveBtn").addEventListener("click", function(){
+  var bytes = new Blob([JSON.stringify(DATA)]).size;
+  if(bytes > 950*1024){
+    toast("الحجم كبير جدًا! قلل الصور أو استخدم روابط صور.");
+    return;
+  }
+  $("saveBtn").disabled = true;
+  $("saveBtn").textContent = "جاري الحفظ...";
+  if(CLOUD && db){
+    DATA.updatedAt = new Date().toISOString();
+    db.collection(window.APP_CONFIG.firestoreCollection || "menu")
+      .doc(window.APP_CONFIG.firestoreDoc || "store")
+      .set(DATA)
+      .then(function(){
+        saveLS("menu_cloud_cache", DATA);
+        markDirty(false);
+        toast("تم الحفظ والنشر أونلاين ✅");
+      })
+      .catch(function(err){
+        toast("فشل الحفظ: تأكد من صلاحية الإيميل في Rules");
+        console.error(err);
+      })
+      .finally(function(){
+        $("saveBtn").disabled = false;
+        $("saveBtn").textContent = "💾 حفظ ونشر";
+      });
+  } else {
+    saveLS("menu_local_data", DATA);
+    markDirty(false);
+    $("saveBtn").disabled = false;
+    $("saveBtn").textContent = "💾 حفظ ونشر";
+    toast("تم الحفظ محليًا ✅ (افتح المنيو وشوف التعديل!)");
+  }
+});
+
+// Warn on leaving with unsaved changes
+window.addEventListener("beforeunload", function(e){
+  if(dirty){ e.preventDefault(); e.returnValue = ""; }
+});
+
+// BOOT & AUTH
+function showApp(){
+  $("authScreen").hidden = true;
+  $("app").hidden = false;
+  renderAll();
+}
+function showAuth(){
+  $("app").hidden = true;
+  $("authScreen").hidden = false;
+  $("authBrand").textContent = (window.APP_CONFIG.defaultData.settings.name || "لوحة الإدارة");
+}
+
+$("logoutBtn").addEventListener("click", function(){
+  if(dirty && !confirm("فيه تعديلات ما اتحفظتش. تخرج برضو؟")) return;
+  if(CLOUD && auth){ auth.signOut(); }
+  else { sessionStorage.removeItem("demo_admin_ok"); showAuth(); }
+});
+
+if(!CLOUD){
+  $("localAuthBox").hidden = false;
+  $("enterDemoBtn").addEventListener("click", function(){
+    sessionStorage.setItem("demo_admin_ok", "1");
+    DATA = normalizeData(loadLS("menu_local_data", null));
+    showApp();
+  });
+  if(sessionStorage.getItem("demo_admin_ok")==="1"){
+    DATA = normalizeData(loadLS("menu_local_data", null));
+    showApp();
+  } else {
+    showAuth();
+  }
+} else {
+  $("loginForm").hidden = false;
+  function loadScript(src, cb){ var s=document.createElement("script"); s.src=src; s.onload=cb; document.head.appendChild(s); }
+  loadScript("https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js", function(){
+    loadScript("https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js", function(){
+      loadScript("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js", function(){
+        if(!firebase.apps.length) firebase.initializeApp(window.APP_CONFIG.firebase);
+        auth = firebase.auth();
+        db = firebase.firestore();
+        auth.onAuthStateChanged(function(user){
+          if(user){
+            db.collection(window.APP_CONFIG.firestoreCollection || "menu")
+              .doc(window.APP_CONFIG.firestoreDoc || "store")
+              .get()
+              .then(function(doc){
+                DATA = doc.exists ? normalizeData(doc.data()) : window.cloneDefaultMenu();
+                showApp();
+              })
+              .catch(function(){
+                DATA = window.cloneDefaultMenu();
+                showApp();
+                toast("تعذر تحميل النسخة السحابية");
+              });
+          } else {
+            showAuth();
+          }
+        });
+      });
+    });
+  });
+
+  $("loginForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    $("loginErr").textContent = "";
+    $("loginBtn").disabled = true;
+    auth.signInWithEmailAndPassword($("loginEmail").value.trim(), $("loginPass").value)
+      .catch(function(err){
+        $("loginErr").textContent = (err.code==="auth/invalid-credential"||err.code==="auth/wrong-password"||err.code==="auth/user-not-found")
+          ? "الإيميل أو كلمة السر غلط" : "تعذر تسجيل الدخول: " + (err.message || err.code);
+      })
+      .finally(function(){ $("loginBtn").disabled = false; });
+  });
+
+  $("forgotBtn").addEventListener("click", function(){
+    var email = $("loginEmail").value.trim();
+    if(!email){ $("loginErr").textContent = "اكتب إيميلك الأول عشان نبعتلك رابط تغيير كلمة السر"; return; }
+    auth.sendPasswordResetEmail(email)
+      .then(function(){ toast("اتبعـت رسالة تغيير كلمة السر على إيميلك ✅"); })
+      .catch(function(){ $("loginErr").textContent = "تأكد من كتابة الإيميل بشكل صحيح"; });
+  });
+}
+</script>
+</body>
+</html>
